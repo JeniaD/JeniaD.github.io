@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio — eigenkernel</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="field-canvas" aria-hidden="true"></canvas>
+
+  <div class="margin-telemetry" aria-hidden="true">
+    <!-- <span id="tel-coords">X 0000 / Y 0000</span>
+    <span id="tel-scroll">SCROLL 0.00</span> -->
+  </div>
+
+  <div class="page-shell" id="page-shell">
+    <span class="reg-mark reg-tl" aria-hidden="true"></span>
+    <span class="reg-mark reg-tr" aria-hidden="true"></span>
+    <span class="reg-mark reg-bl" aria-hidden="true"></span>
+    <span class="reg-mark reg-br" aria-hidden="true"></span>
+
+    <header class="site-header">
+      <a href="index.html" class="brand" data-i18n="handle">eigenkernel</a>
+
+      <div class="header-right">
+        <nav class="main-nav" aria-label="Primary">
+          <a href="portfolio.html" class="nav-link active" data-i18n="navPortfolio">Portfolio</a>
+          <a href="blog.html" class="nav-link" data-i18n="navBlog">Blog</a>
+          <a href="about.html" class="nav-link" data-i18n="navAbout">About me</a>
+        </nav>
+
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <button type="button" class="lang-btn" data-lang="uk" aria-pressed="false">UA</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <h1 class="page-title" data-i18n="pageTitle">Portfolio</h1>
+
+      <section class="block">
+        <ul class="work-list" id="work-list"></ul>
+
+        <h2 class="subsection-label" data-i18n="subResearch">Research &amp; Publications</h2>
+        <ul class="pub-list" id="pub-list"></ul>
+
+        <h2 class="subsection-label" data-i18n="subCompetitive">Competitive</h2>
+        <table class="comp-table" id="comp-table"></table>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <span data-i18n="colophonLeft">© 2026 eigenkernel</span>
+      <span data-i18n="colophonRight">Personal page</span>
+    </footer>
+  </div>
+
+  <script src="js/core.js"></script>
+  <script>
+    (function () {
+      const PAGE_UI = {
+        en: {
+          pageTitle: 'Portfolio',
+          subResearch: 'Research & Publications',
+          subCompetitive: 'Competitive',
+          srcLink: 'source',
+          notesLink: 'notes',
+          pdfLink: 'pdf',
+          bibtexLink: 'bibtex',
+          copied: 'copied'
+        },
+        uk: {
+          pageTitle: 'Портфоліо',
+          subResearch: 'Дослідження та публікації',
+          subCompetitive: 'Змагання',
+          srcLink: 'код',
+          notesLink: 'нотатки',
+          pdfLink: 'pdf',
+          bibtexLink: 'bibtex',
+          copied: 'скопійовано'
+        }
+      };
+
+      const PROJECTS = [
+        {
+          year: '2026',
+          title: 'merezha',
+          stack: 'Solidity · Foundry · Ethereum',
+          sourceUrl: 'https://github.com/JeniaD/Merezha',
+          // postSlug: 'ebpf-syscalls',
+          desc: {
+            en: 'Decentralized compute marketplace on blockchain (proof of concept). Built on Ethereum Sepolia with a pluggable verifier interface and a Foundry test suite.',
+            uk: 'Децентралізований маркетплейс обчислень на блокчейні (proof of concept). Створено на Ethereum Sepolia з модульним інтерфейсом верифікатора та набором тестів Foundry.'
+          }
+        },
+        {
+          year: '2026',
+          title: 'octavia',
+          stack: 'Rust',
+          sourceUrl: null,
+          // postSlug: 'octavia-language',
+          desc: {
+            en: 'Custom low-level general purpose programming language design and implementation of frontend compiler with a LLVM backend.',
+            uk: 'Дизайн власної низькорівневої мови програмування загального призначення та реалізація фронтенду компілятора з бекендом LLVM.'
+          }
+        },
+        {
+          year: '2025',
+          title: 'mimic',
+          stack: 'Python · Flask',
+          sourceUrl: 'https://github.com/JeniaD/mimic',
+          postSlug: null,
+          desc: {
+            en: 'Runs simulated phishing campaigns in controlled environments: custom SMTP, HTML templates, target lists and result monitoring.',
+            uk: 'Запуск симульованих фішингових кампаній у контрольованих середовищах: власний SMTP, HTML-шаблони, списки цілей та моніторинг результатів.'
+          }
+        }
+      ];
+
+      const PUBLICATIONS = [
+        {
+          title: {
+            en: 'Detection of malicious code in open-source repositories using a hybrid approach',
+            uk: 'Виявлення шкідливого коду у відкритих репозиторіях за допомогою гібридного підходу'
+          },
+          venue: {
+            en: 'Bachelor thesis, 2027',
+            uk: 'Бакалаврська робота, 2027'
+            // uk: 'Препринт · Студентський дослідницький семінар, 2026'
+          },
+          pdfUrl: '#',
+          bibtex: '#'//'@misc{yevhenii2026entropy,\n  title={Detecting Indirect Prompt Injection via Attention-Head Entropy Shifts},\n  author={Yevhenii},\n  year={2026}\n}'
+        }
+      ];
+
+      const COMPETITIVE = [
+        { year: '2026', event: { en: 'ICPC Regional Contest', uk: 'Регіональний етап ICPC' }, result: { en:'5/12 tasks', uk:'5/12 задач' /*en: 'Top 15% · Team Lead', uk: 'Топ-15% · Капітан команди'*/ } },
+        // { year: '2025', event: { en: 'Codeforces', uk: 'Codeforces' }, result: { en: 'Candidate Master (peak 1940)', uk: 'Candidate Master (пік 1940)' } },
+        { year: '2026', event: { en: 'Cybergame (Slovak national CTF)', uk: 'Словацький національний CTF' }, result: { en: 'Top 20%', uk: 'Топ 20%' } }
+      ];
+
+      function render() {
+        const lang = SiteCore.getLang();
+        const dict = PAGE_UI[lang];
+
+        const workList = document.getElementById('work-list');
+        workList.innerHTML = '';
+        PROJECTS.forEach(function (p) {
+          const li = document.createElement('li');
+          li.className = 'work-item';
+
+          const sourceHtml = p.sourceUrl
+            ? '<a class="ink-link" href="' + p.sourceUrl + '" target="_blank" rel="noopener noreferrer"><span>' + dict.srcLink + '</span><span class="arrow">↗</span></a>'
+            : '';
+
+          const noteHtml = p.postSlug
+            ? '<a class="ink-link" href="post.html?slug=' + encodeURIComponent(p.postSlug) + '"><span>' + dict.notesLink + '</span></a>'
+            : '';
+
+          const linksHtml = (sourceHtml || noteHtml)
+            ? '<div class="work-links">' + sourceHtml + noteHtml + '</div>'
+            : '';
+
+          li.innerHTML =
+            '<div class="work-year">' + p.year + '</div>' +
+            '<div>' +
+              '<div class="work-head">' +
+                '<span class="work-title">' + p.title + '</span>' +
+                linksHtml +
+              '</div>' +
+              '<p class="work-desc">' + p.desc[lang] + '</p>' +
+              '<div class="work-stack">' + p.stack + '</div>' +
+            '</div>';
+
+          workList.appendChild(li);
+        });
+        // PROJECTS.forEach(function (p) {
+        //   const li = document.createElement('li');
+        //   li.className = 'work-item';
+        //   const noteHtml = p.postSlug
+        //     ? '<a class="ink-link" href="post.html?slug=' + encodeURIComponent(p.postSlug) + '"><span>' + dict.notesLink + '</span></a>'
+        //     : '';
+        //   li.innerHTML =
+        //     '<div class="work-year">' + p.year + '</div>' +
+        //     '<div>' +
+        //       '<div class="work-head">' +
+        //         '<span class="work-title">' + p.title + '</span>' +
+        //         '<div class="work-links">' +
+        //           '<a class="ink-link" href="' + p.sourceUrl + '" target="_blank" rel="noopener noreferrer"><span>' + dict.srcLink + '</span><span class="arrow">↗</span></a>' +
+        //           noteHtml +
+        //         '</div>' +
+        //       '</div>' +
+        //       '<p class="work-desc">' + p.desc[lang] + '</p>' +
+        //       '<div class="work-stack">' + p.stack + '</div>' +
+        //     '</div>';
+        //   workList.appendChild(li);
+        // });
+
+        const pubList = document.getElementById('pub-list');
+        pubList.innerHTML = '';
+        PUBLICATIONS.forEach(function (pub) {
+          const li = document.createElement('li');
+          li.className = 'pub-item';
+          li.innerHTML =
+            '<div class="pub-title">' + pub.title[lang] + '</div>' +
+            '<div class="pub-meta">' + pub.venue[lang] + '</div>';
+          const actions = document.createElement('div');
+          actions.className = 'pub-actions';
+
+          const pdf = document.createElement('a');
+          pdf.className = 'ink-link';
+          pdf.href = pub.pdfUrl;
+          pdf.innerHTML = '<span>' + dict.pdfLink + '</span><span class="arrow">↗</span>';
+          if (pub.pdfUrl === '#') pdf.addEventListener('click', function (e) { e.preventDefault(); });
+
+          const bib = document.createElement('button');
+          bib.type = 'button';
+          bib.className = 'ink-link';
+          bib.textContent = dict.bibtexLink;
+          bib.addEventListener('click', function () {
+            SiteCore.copyTextSafe(pub.bibtex);
+            bib.textContent = dict.copied;
+            setTimeout(function () { bib.textContent = PAGE_UI[SiteCore.getLang()].bibtexLink; }, 1400);
+          });
+
+          if (pub.pdfUrl > 3) actions.appendChild(pdf);
+          if (pub.bibtex > 3) actions.appendChild(bib);
+          // console.log(pub.pdfUrl, pub.bibtex)
+
+          li.appendChild(actions);
+          pubList.appendChild(li);
+        });
+
+        const compTable = document.getElementById('comp-table');
+        compTable.innerHTML = '';
+        COMPETITIVE.forEach(function (row) {
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td class="comp-year">' + row.year + '</td>' +
+            '<td class="comp-event">' + row.event[lang] + '</td>' +
+            '<td class="comp-result">' + row.result[lang] + '</td>';
+          compTable.appendChild(tr);
+        });
+      }
+
+      SiteCore.onLangChange(function (_, animate) {
+        SiteCore.applyTranslations(PAGE_UI, animate);
+        render();
+      });
+
+      window.addEventListener('DOMContentLoaded', function () {
+        SiteCore.applyTranslations(PAGE_UI, false);
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>

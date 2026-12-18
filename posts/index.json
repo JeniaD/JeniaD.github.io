@@ -1,0 +1,17 @@
+[
+  {
+    "slug": "oss-supply-chain-overview",
+    "date": "2026-12-18",
+    "category": "SECURITY",
+    "en": {
+      "title": "Overview of current supply chain security regarding open-source packages",
+      "readTime": "15 min",
+      "summary": "Modern open-source code scanners are far from perfect, and despite its importance they get much less attention in cybersecurity than they could."
+    },
+    "uk": {
+      "title": "Огляд сучасного стану безпеки supply chain, а саме пакетів із відкритим кодом",
+      "readTime": "15 хв",
+      "summary": "Сучасні інструменти сканування відкритого коду далекі від досконалості, і, попри важливість цієї проблеми, їй приділяють значно менше уваги у сфері кібербезпеки, ніж могли б."
+    }
+  }
+]

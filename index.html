@@ -1,4 +1,158 @@
----
-layout: home
-# Index page
----
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>eigenkernel — personal blog</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="field-canvas" aria-hidden="true"></canvas>
+
+  <div class="margin-telemetry" aria-hidden="true">
+    <!-- <span id="tel-coords">X 0000 / Y 0000</span>
+    <span id="tel-scroll">SCROLL 0.00</span> -->
+  </div>
+
+  <div class="page-shell" id="page-shell">
+    <span class="reg-mark reg-tl" aria-hidden="true"></span>
+    <span class="reg-mark reg-tr" aria-hidden="true"></span>
+    <span class="reg-mark reg-bl" aria-hidden="true"></span>
+    <span class="reg-mark reg-br" aria-hidden="true"></span>
+
+    <header class="site-header">
+      <a href="index.html" class="brand" data-i18n="handle">eigenkernel</a>
+
+      <div class="header-right">
+        <nav class="main-nav" aria-label="Primary">
+          <a href="portfolio.html" class="nav-link" data-i18n="navPortfolio">Portfolio</a>
+          <a href="blog.html" class="nav-link" data-i18n="navBlog">Blog</a>
+          <a href="about.html" class="nav-link" data-i18n="navAbout">About me</a>
+        </nav>
+
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <button type="button" class="lang-btn" data-lang="uk" aria-pressed="false">UA</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="opening-block">
+        <div class="hero-top">
+          <div>
+            <h1 class="hero-name" data-i18n="realName">Yevhenii Deshchenko</h1>
+            <p class="intro-lead" data-i18n="introP1"></p>
+          </div>
+
+          <!-- Place your photo at assets/portrait.jpg -->
+          <figure class="portrait-frame">
+            <img
+              src="assets/portrait.jpg"
+              onerror="this.onerror=null;this.src='https://placehold.co/320x400/F4F4F4/777777?text=PHOTO';"
+              alt="Portrait of me"
+              class="portrait-img"
+            >
+            <figcaption class="portrait-caption" data-i18n="portraitCap">fig. 01</figcaption>
+          </figure>
+        </div>
+
+        <p class="intro-body" data-i18n="introP2"></p>
+        <p class="intro-body" data-i18n="introP3"></p>
+        <p class="intro-body" data-i18n="introP4"></p>
+      </div>
+
+      <section class="block" style="margin-bottom: 0;">
+        <h2 class="section-header">
+          <span data-i18n="secLatest">Latest Writing</span>
+          <a href="blog.html" class="ink-link" data-i18n="allPostsLink">All posts →</a>
+        </h2>
+        <ul class="posts-list" id="latest-posts"></ul>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <span data-i18n="colophonLeft">© 2026 eigenkernel</span>
+      <span data-i18n="colophonRight">Personal page</span>
+    </footer>
+  </div>
+
+  <script src="js/core.js"></script>
+  <script>
+    (function () {
+      const PAGE_UI = {
+        en: {
+          realName: 'Yevhenii Deshchenko',
+          portraitCap: 'fig. 01',
+          secLatest: 'Latest Writing',
+          introP1: 'I am a bachelor computer science student at STU FIIT, passionate about cybersecurity and artificial intelligence.',
+          introP2: 'I was always curious to know how the things work, which got me into compsci in the first place. Later I got fascinated about hacker culture and was very eager to step in.',
+          introP3: 'Outside security, I spent months in competitive programming. Solving algorithmic problems under a clock teaches quite a lot, it\'s one of my favourite hobbies.',
+          introP4: 'Right now I am commited to building my career and developing a startup.'
+          // introP1: 'I am a bachelor computer science student at STU FIIT, passionate about cybersecurity and artificial intelligence.',
+          // introP2: 'Most of what draws me to security is the same thing that draws me to low-level programming: wanting to see what a machine actually does underneath the abstractions. Memory layouts, kernel boundaries, syscall paths, and compiler output are where assumptions quietly break—and where the most interesting engineering problems live.',
+          // introP3: 'Before security and systems, I spent years in competitive programming. Solving algorithmic problems under a clock leaves a permanent habit: you stop trusting the happy path and start looking for the single edge case that breaks an invariant.',
+          // introP4: 'Right now I split my time between systems-level security tooling, experiments in AI/ML robustness, and writing down what I learn along the way.'
+        },
+        uk: {
+          realName: 'Євгеній Дещенко',
+          portraitCap: 'рис. 01',
+          secLatest: 'Останні записи',
+          introP1: 'Я студент бакалаврату з комп’ютерних наук у FIIT STU в Братиславі. Моя спеціалізація — кібербезпека та штучний інтелект.',
+          introP2: 'Мені завжди хотілося знати, як усе працює. Ця цікавість привела мене до комп’ютерних наук, згодом до хакерської культури, а потім і на посаду молодшого аналітика з кібербезпеки, де я тестував вебзастосунки на проникнення.',
+          introP3: 'Моя дипломна робота поєднує безпеку та ШІ: виявлення шкідливого коду в репозиторіях з відкритим кодом і покращення детекторів за допомогою генетично згенерованих зразків.',
+          introP4: 'Також я створюю інструменти з безпеки, досліджую низькорівневе програмування на Rust і C та із задоволенням розв’язую цікаві задачі зі спортивного програмування. Паралельно працюю над своїм стартапом, який ще не запущений.'
+          // introP1: 'Я студент комп’ютерних наук, який рухається в напрямку кібербезпеки та має глибокий паралельний інтерес до штучного інтелекту і того, як ці дві сфери перетинаються.',
+          // introP2: 'Мене приваблює безпека з тієї ж причини, що й низькорівневе програмування: бажання бачити, що машина насправді робить під шарами абстракцій. Розташування пам’яті, межі ядра, шляхи системних викликів і вивід компілятора — саме там тихо ламаються припущення.',
+          // introP3: 'До безпеки та систем я провів роки у спортивному програмуванні. Розв’язання алгоритмічних задач під таймер залишає стійку звичку: перестаєш довіряти «щасливому сценарію» і починаєш шукати єдиний крайовий випадок, який ламає інваріант.',
+          // introP4: 'Зараз я ділю час між системними інструментами безпеки, експериментами зі стійкістю AI/ML та нотатками про те, що вивчаю.'
+        }
+      };
+
+      let postsCache = [];
+      const listEl = document.getElementById('latest-posts');
+
+      function renderLatest() {
+        const lang = SiteCore.getLang();
+        listEl.innerHTML = '';
+        postsCache.slice(0, 5).forEach(function (post) {
+          const meta = post[lang] || post.en;
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.className = 'post-row';
+          a.href = 'post.html?slug=' + encodeURIComponent(post.slug);
+          a.innerHTML =
+            '<span class="post-date">' + post.date + '</span>' +
+            '<span class="post-cat">' + SiteCore.getCategoryLabel(post.category) + '</span>' +
+            '<span class="post-title">' + meta.title + '</span>' +
+            '<span class="post-read">' + (meta.readTime || '') + '</span>';
+          li.appendChild(a);
+          listEl.appendChild(li);
+        });
+      }
+
+      async function init() {
+        SiteCore.applyTranslations(PAGE_UI, false);
+        try {
+          postsCache = await SiteCore.fetchPostsIndex();
+          renderLatest();
+        } catch (err) {
+          listEl.innerHTML = '<li class="empty-state">Unable to load posts/index.json. Serve via a local server or GitHub Pages.</li>';
+        }
+      }
+
+      SiteCore.onLangChange(function (_, animate) {
+        SiteCore.applyTranslations(PAGE_UI, animate);
+        renderLatest();
+      });
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>

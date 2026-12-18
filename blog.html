@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog — eigenkernel</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="field-canvas" aria-hidden="true"></canvas>
+
+  <div class="margin-telemetry" aria-hidden="true">
+    <!-- <span id="tel-coords">X 0000 / Y 0000</span>
+    <span id="tel-scroll">SCROLL 0.00</span> -->
+  </div>
+
+  <div class="page-shell" id="page-shell">
+    <span class="reg-mark reg-tl" aria-hidden="true"></span>
+    <span class="reg-mark reg-tr" aria-hidden="true"></span>
+    <span class="reg-mark reg-bl" aria-hidden="true"></span>
+    <span class="reg-mark reg-br" aria-hidden="true"></span>
+
+    <header class="site-header">
+      <a href="index.html" class="brand" data-i18n="handle">eigenkernel</a>
+
+      <div class="header-right">
+        <nav class="main-nav" aria-label="Primary">
+          <a href="portfolio.html" class="nav-link" data-i18n="navPortfolio">Portfolio</a>
+          <a href="blog.html" class="nav-link active" data-i18n="navBlog">Blog</a>
+          <a href="about.html" class="nav-link" data-i18n="navAbout">About me</a>
+        </nav>
+
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <button type="button" class="lang-btn" data-lang="uk" aria-pressed="false">UA</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div style="display:flex; justify-content:space-between; align-items:baseline;">
+        <h1 class="page-title" data-i18n="pageTitle">Blog</h1>
+        <span id="post-count" style="font-size:12px; color:var(--subtle);">00</span>
+      </div>
+
+      <div class="search-wrap">
+        <input
+          type="search"
+          id="blog-search"
+          class="search-input"
+          autocomplete="off"
+          data-i18n-placeholder="searchPlaceholder"
+          placeholder="Search posts by title, topic, or date..."
+        >
+      </div>
+
+      <div class="filter-bar" role="tablist" aria-label="Filter posts by category">
+        <button type="button" class="filter-btn active" data-cat="ALL" data-i18n="catAll">All</button>
+        <button type="button" class="filter-btn" data-cat="SECURITY" data-i18n="catSecurity">Security</button>
+        <button type="button" class="filter-btn" data-cat="SYSTEMS" data-i18n="catSystems">Systems</button>
+        <button type="button" class="filter-btn" data-cat="AI" data-i18n="catAI">AI</button>
+        <button type="button" class="filter-btn" data-cat="NOTES" data-i18n="catNotes">Notes</button>
+      </div>
+
+      <ul class="posts-list" id="posts-list"></ul>
+    </main>
+
+    <footer class="colophon">
+      <span data-i18n="colophonLeft">© 2026 eigenkernel</span>
+      <span data-i18n="colophonRight">Personal page</span>
+    </footer>
+  </div>
+
+  <script src="js/core.js"></script>
+  <script>
+    (function () {
+      const PAGE_UI = {
+        en: { pageTitle: 'Blog' },
+        uk: { pageTitle: 'Блог' }
+      };
+
+      let posts = [];
+      let activeCat = 'ALL';
+      let query = '';
+
+      const listEl = document.getElementById('posts-list');
+      const countEl = document.getElementById('post-count');
+      const searchInput = document.getElementById('blog-search');
+
+      function renderPosts() {
+        const lang = SiteCore.getLang();
+        const q = query.trim().toLowerCase();
+
+        const filtered = posts.filter(function (post) {
+          if (activeCat !== 'ALL' && post.category !== activeCat) return false;
+          if (!q) return true;
+          const meta = post[lang] || post.en;
+          const haystack = [
+            meta.title || '',
+            meta.summary || '',
+            post.category || '',
+            post.date || '',
+            post.slug || ''
+          ].join(' ').toLowerCase();
+          return haystack.indexOf(q) !== -1;
+        });
+
+        countEl.textContent = String(filtered.length).padStart(2, '0');
+        listEl.innerHTML = '';
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<li class="empty-state">' + SiteCore.commonUI[lang].noPostsFound + '</li>';
+          return;
+        }
+
+        filtered.forEach(function (post) {
+          const meta = post[lang] || post.en;
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.className = 'post-row';
+          a.href = 'post.html?slug=' + encodeURIComponent(post.slug);
+          a.innerHTML =
+            '<span class="post-date">' + post.date + '</span>' +
+            '<span class="post-cat">' + SiteCore.getCategoryLabel(post.category) + '</span>' +
+            '<span class="post-title">' + meta.title + '</span>' +
+            '<span class="post-read">' + (meta.readTime || '') + '</span>';
+          li.appendChild(a);
+          listEl.appendChild(li);
+        });
+      }
+
+      searchInput.addEventListener('input', function (e) {
+        query = e.target.value;
+        renderPosts();
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCat = btn.getAttribute('data-cat');
+          document.querySelectorAll('.filter-btn').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          renderPosts();
+        });
+      });
+
+      SiteCore.onLangChange(function (_, animate) {
+        SiteCore.applyTranslations(PAGE_UI, animate);
+        renderPosts();
+      });
+
+      window.addEventListener('DOMContentLoaded', async function () {
+        SiteCore.applyTranslations(PAGE_UI, false);
+        try {
+          posts = await SiteCore.fetchPostsIndex();
+          renderPosts();
+        } catch (err) {
+          listEl.innerHTML = '<li class="empty-state">Unable to load posts/index.json.</li>';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

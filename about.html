@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About me — eigenkernel</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="field-canvas" aria-hidden="true"></canvas>
+
+  <div class="margin-telemetry" aria-hidden="true">
+    <!-- <span id="tel-coords">X 0000 / Y 0000</span>
+    <span id="tel-scroll">SCROLL 0.00</span> -->
+  </div>
+
+  <div class="page-shell" id="page-shell">
+    <span class="reg-mark reg-tl" aria-hidden="true"></span>
+    <span class="reg-mark reg-tr" aria-hidden="true"></span>
+    <span class="reg-mark reg-bl" aria-hidden="true"></span>
+    <span class="reg-mark reg-br" aria-hidden="true"></span>
+
+    <header class="site-header">
+      <a href="index.html" class="brand" data-i18n="handle">eigenkernel</a>
+
+      <div class="header-right">
+        <nav class="main-nav" aria-label="Primary">
+          <a href="portfolio.html" class="nav-link" data-i18n="navPortfolio">Portfolio</a>
+          <a href="blog.html" class="nav-link" data-i18n="navBlog">Blog</a>
+          <a href="about.html" class="nav-link active" data-i18n="navAbout">About me</a>
+        </nav>
+
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <button type="button" class="lang-btn" data-lang="uk" aria-pressed="false">UA</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <h1 class="page-title" data-i18n="pageTitle">About me</h1>
+
+      <div class="about-grid" id="about-grid"></div>
+
+      <div class="contact-block">
+        <div class="contact-links">
+          <button type="button" class="ink-link" id="copy-email-btn">
+            <span data-i18n="linkEmail">Email</span>
+          </button>
+          <a href="https://github.com/JeniaD" target="_blank" rel="noopener noreferrer" class="ink-link">
+            <span>GitHub</span><span class="arrow">↗</span>
+          </a>
+          <a href="https://www.linkedin.com/in/yevheniideshchenko/" target="_blank" rel="noopener noreferrer" class="ink-link">
+            <span>LinkedIn</span><span class="arrow">↗</span>
+          </a>
+          <!-- <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="ink-link">
+            <span>X</span><span class="arrow">↗</span>
+          </a> -->
+        </div>
+      </div>
+    </main>
+
+    <footer class="colophon">
+      <span data-i18n="colophonLeft">© 2026 eigenkernel</span>
+      <span data-i18n="colophonRight">Personal page</span>
+    </footer>
+  </div>
+
+  <script src="js/core.js"></script>
+  <script>
+    (function () {
+      const PAGE_UI = {
+        en: {
+          pageTitle: 'About me',
+          linkEmail: 'Email',
+          emailCopied: 'Copied: ' + SiteCore.config.email
+        },
+        uk: {
+          pageTitle: 'Про мене',
+          linkEmail: 'Пошта',
+          emailCopied: 'Скопійовано: ' + SiteCore.config.email
+        }
+      };
+
+      const ABOUT_ITEMS = [
+        {
+          label: { en: 'Music', uk: 'Музика' },
+          text: {
+            en: 'I experiment with atmospheric electronic music, making dark, haunting tracks and exploring how rhythm, texture, and sound design can shape a mood.',
+            uk: 'Експериментую з атмосферною електронною музикою: створюю похмурі, меланхолійні композиції та досліджую, як ритм, фактура й обробка звуку формують настрій.'
+          }
+        },
+        {
+          label: { en: 'Reading', uk: 'Читання' },
+          text: {
+            en: 'I’m drawn to older literature, expressive language, and stories with a gothic atmosphere. I particularly enjoy distinctive writing styles and the way language changes over time.',
+            uk: 'Мене приваблює класична література, виразна мова та історії з готичною атмосферою. Особливо цікаві самобутні стилі письма й те, як змінюється мова з плином часу.'
+          }
+        },
+        {
+          label: { en: 'Training', uk: 'Тренування' },
+          text: {
+            en: 'I enjoy strength-focused training and calisthenics, with an interest in developing practical skills through boxing and martial arts.',
+            uk: 'Мені подобаються силові тренування та калістеніка. Також цікавлюся розвитком практичних навичок через бокс та бойові мистецтва.'
+          }
+        },
+        {
+        label: { en: 'Chess', uk: 'Шахи' },
+        text: {
+          en: 'I’m fascinated by the strategic and positional side of chess: long-term planning, spatial control, subtle advantages, and anticipating an opponent’s ideas. I enjoy the intellectual challenge of finding plans and understanding the logic behind a position.',
+          uk: 'Мене захоплює стратегічний і позиційний бік шахів: довгострокове планування, контроль простору, приховані переваги та передбачення задумів суперника. Подобається інтелектуальний виклик пошуку планів і розуміння логіки кожної позиції.'
+        }
+      }
+      ];
+      // const ABOUT_ITEMS = [
+      //   {
+      //     label: { en: 'Music', uk: 'Музика' },
+      //     text: {
+      //       en: 'I compose sparse ambient and minimalist piano sketches—mostly late at night using DAWs, tape-style saturation, and generative MIDI rules.',
+      //       uk: 'Пишу мінімалістичні ембієнт- та фортепіанні ескізи — переважно пізно ввечері, поєднуючи DAW, плівкову сатурацію та генеративні MIDI-правила.'
+      //     }
+      //   },
+      //   {
+      //     label: { en: 'Photography', uk: 'Фотографія' },
+      //     text: {
+      //       en: 'Monochrome street and architectural photography on a 35mm lens. Drawn to brutalist concrete, overcast geometry, and empty transit stations.',
+      //       uk: 'Монохромна вулична та архітектурна фотографія на 35мм. Притягує бруталістський бетон, похмура геометрія та порожні станції.'
+      //     }
+      //   },
+      //   {
+      //     label: { en: 'Reading', uk: 'Читаю зараз' },
+      //     text: {
+      //       en: 'Currently moving through Linux Kernel Development, papers on mechanistic interpretability, and essays on modernist Swiss typography.',
+      //       uk: 'Зараз читаю Linux Kernel Development, статті з механістичної інтерпретованості та есе про модерністську швейцарську типографіку.'
+      //     }
+      //   }
+      // ];
+
+      function render() {
+        const lang = SiteCore.getLang();
+        const grid = document.getElementById('about-grid');
+        grid.innerHTML = '';
+        ABOUT_ITEMS.forEach(function (item) {
+          const div = document.createElement('div');
+          div.className = 'about-item';
+          div.innerHTML =
+            '<div class="about-label">' + item.label[lang] + '</div>' +
+            '<div class="about-text">' + item.text[lang] + '</div>';
+          grid.appendChild(div);
+        });
+      }
+
+      document.getElementById('copy-email-btn').addEventListener('click', function () {
+        SiteCore.copyTextSafe(SiteCore.config.email);
+        const span = this.querySelector('span');
+        span.textContent = PAGE_UI[SiteCore.getLang()].emailCopied;
+        setTimeout(function () {
+          span.textContent = PAGE_UI[SiteCore.getLang()].linkEmail;
+        }, 1800);
+      });
+
+      SiteCore.onLangChange(function (_, animate) {
+        SiteCore.applyTranslations(PAGE_UI, animate);
+        render();
+      });
+
+      window.addEventListener('DOMContentLoaded', function () {
+        SiteCore.applyTranslations(PAGE_UI, false);
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>

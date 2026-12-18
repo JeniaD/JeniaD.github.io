@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post — eigenkernel</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="field-canvas" aria-hidden="true"></canvas>
+
+  <div class="margin-telemetry" aria-hidden="true">
+    <!-- <span id="tel-coords">X 0000 / Y 0000</span>
+    <span id="tel-scroll">SCROLL 0.00</span> -->
+  </div>
+
+  <div class="page-shell" id="page-shell">
+    <span class="reg-mark reg-tl" aria-hidden="true"></span>
+    <span class="reg-mark reg-tr" aria-hidden="true"></span>
+    <span class="reg-mark reg-bl" aria-hidden="true"></span>
+    <span class="reg-mark reg-br" aria-hidden="true"></span>
+
+    <header class="site-header">
+      <a href="index.html" class="brand" data-i18n="handle">eigenkernel</a>
+
+      <div class="header-right">
+        <nav class="main-nav" aria-label="Primary">
+          <a href="portfolio.html" class="nav-link" data-i18n="navPortfolio">Portfolio</a>
+          <a href="blog.html" class="nav-link active" data-i18n="navBlog">Blog</a>
+          <a href="about.html" class="nav-link" data-i18n="navAbout">About me</a>
+        </nav>
+
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <button type="button" class="lang-btn" data-lang="uk" aria-pressed="false">UA</button>
+        </div>
+      </div>
+    </header>
+
+    <article>
+      <a href="blog.html" class="back-link" data-i18n="backToBlog">← All posts</a>
+
+      <div class="reader-meta">
+        <span id="post-date"></span>
+        <span>·</span>
+        <span id="post-cat"></span>
+        <span>·</span>
+        <span id="post-read"></span>
+      </div>
+
+      <h1 class="reader-title" id="post-title">Loading...</h1>
+      <div id="fallback-banner" class="fallback-notice" style="display:none;" data-i18n="fallbackNotice"></div>
+      <div class="md-body" id="post-body"></div>
+    </article>
+
+    <footer class="colophon">
+      <span data-i18n="colophonLeft">© 2026 eigenkernel</span>
+      <span data-i18n="colophonRight">Personal page</span>
+    </footer>
+  </div>
+
+  <script src="js/core.js"></script>
+  <script src="js/markdown.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const slug = (params.get('slug') || '').replace(/[^a-zA-Z0-9_-]/g, '');
+
+      const titleEl = document.getElementById('post-title');
+      const dateEl = document.getElementById('post-date');
+      const catEl = document.getElementById('post-cat');
+      const readEl = document.getElementById('post-read');
+      const bodyEl = document.getElementById('post-body');
+      const fallbackEl = document.getElementById('fallback-banner');
+
+      async function loadPost() {
+        const lang = SiteCore.getLang();
+        SiteCore.applyTranslations(null, false);
+
+        if (!slug) {
+          titleEl.textContent = 'Post not specified';
+          return;
+        }
+
+        const baseDir = 'posts/' + slug;
+        let usedFallback = false;
+        let rawMd = null;
+
+        try {
+          const res = await fetch(baseDir + '/' + lang + '.md', { cache: 'no-cache' });
+          if (res.ok) {
+            rawMd = await res.text();
+          } else if (lang !== 'en') {
+            const enRes = await fetch(baseDir + '/en.md', { cache: 'no-cache' });
+            if (enRes.ok) {
+              rawMd = await enRes.text();
+              usedFallback = true;
+            }
+          }
+        } catch (_) {}
+
+        if (!rawMd) {
+          titleEl.textContent = '404 — Post not found';
+          bodyEl.innerHTML = '<p>Could not find <code>' + baseDir + '/en.md</code>.</p>';
+          return;
+        }
+
+        const parsed = SiteMarkdown.parseFrontmatter(rawMd);
+        const meta = parsed.meta;
+
+        const postTitle = meta.title || slug;
+        titleEl.textContent = postTitle;
+        dateEl.textContent = meta.date || '';
+        catEl.textContent = SiteCore.getCategoryLabel((meta.category || 'NOTES').toUpperCase());
+        readEl.textContent = meta.readTime || '';
+        fallbackEl.style.display = usedFallback ? 'block' : 'none';
+
+        bodyEl.innerHTML = SiteMarkdown.renderMarkdown(parsed.body, baseDir);
+        document.title = postTitle + ' — eigenkernel';
+
+        // Send exact post title & slug to Google Analytics 4
+        SiteCore.trackVirtualPage(postTitle, '/post.html?slug=' + encodeURIComponent(slug) + '&lang=' + lang);
+      }
+
+      SiteCore.onLangChange(function () {
+        loadPost();
+      });
+
+      window.addEventListener('DOMContentLoaded', loadPost);
+    })();
+  </script>
+</body>
+</html>
